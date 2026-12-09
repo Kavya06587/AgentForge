@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Evaluation harness. Run:  python evals/run_evals.py [--ablation] [--fail-under 0.9]
 
 Measures (per case type):
