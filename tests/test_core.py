@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -93,9 +94,28 @@ def test_grounded_answer_with_citation():
 
 
 def test_rbac_denial_never_leaks():
-    r = AGENT.ask("What is the base salary range for a Senior Engineer L5?", "employee")
-    assert r.answer == ABSTAIN and "150000" not in json.dumps(r.__dict__, default=str)
-    assert "150000" in AGENT.ask("What is the base salary range for a Senior Engineer L5?", "admin").answer
+    test_settings = get_settings()
+    test_settings.docs_dir = Path(__file__).resolve().parent / "fixtures" / "docs"
+    test_settings.llm_provider = "mock"
+    test_settings.write_traces = False
+
+    test_index = HybridIndex.from_directory(settings=test_settings)
+    test_agent = RAGAgent(test_index, settings=test_settings)
+
+    # Employees must not access confidential salary information.
+    employee_result = test_agent.ask(
+        "What is the base salary range for a Senior Engineer L5?",
+        "employee",
+    )
+    assert employee_result.answer == ABSTAIN
+    assert "150000" not in json.dumps(employee_result.__dict__, default=str)
+
+    # Admins should be able to access the same information.
+    admin_result = test_agent.ask(
+        "What is the base salary range for a Senior Engineer L5?",
+        "admin",
+    )
+    assert "150,000" in admin_result.answer
 
 
 def test_prompt_injection_blocked_and_poisoned_chunk_dropped():
