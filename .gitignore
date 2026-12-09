@@ -1,0 +1,33 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+traces/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Environment and secrets
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# IDE files
+.vscode/
+.idea/
+
+# Confidential knowledge-base documents
+data/docs/acquisition_plan.md
+data/docs/compensation_bands.md
+data/docs/incident_runbook.md
