@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from agentforge.agent import ABSTAIN, RAGAgent
 from agentforge.config import get_settings
+from agentforge.ingest import load_directory
 from agentforge.retriever import HybridIndex
 
 
@@ -67,7 +68,24 @@ def main() -> int:
 
     s = get_settings()
     s.write_traces = False
-    index = HybridIndex.from_directory(settings=s)
+        # Build a consistent evaluation corpus using public documents
+    # and synthetic replacements for restricted documents.
+    fixture_doc_ids = {
+        "incident_runbook",
+        "compensation_bands",
+        "acquisition_plan",
+    }
+
+    chunks = load_directory(s.docs_dir, s.chunk_chars, s.chunk_overlap)
+
+    # Exclude local copies of restricted documents.
+    chunks = [chunk for chunk in chunks if chunk.doc_id not in fixture_doc_ids]
+
+    # Add safe, synthetic versions used by the evaluation dataset.
+    fixture_dir = ROOT / "evals" / "fixtures" / "docs"
+    chunks.extend(load_directory(fixture_dir, s.chunk_chars, s.chunk_overlap))
+
+    index = HybridIndex(chunks, settings=s)
     agent = RAGAgent(index, settings=s)
     cases = load(Path(a.dataset))
 

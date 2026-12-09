@@ -7,9 +7,9 @@ Provider: `mock` | cases: 34
 | accuracy | 1.0 |
 | rbac_leaks | 0 |
 | groundedness | 1.0 |
-| avg_latency_ms | 3.09 |
-| avg_llm_calls | 4.71 |
-| avg_tokens | 776 |
+| avg_latency_ms | 1.58 |
+| avg_llm_calls | 4.62 |
+| avg_tokens | 742 |
 
 | Case type | Passed |
 |---|---|
@@ -25,7 +25,7 @@ Retrieval ablation (k=1):
 
 | Strategy | Recall@k | MRR |
 |---|---|---|
-| bm25 | 0.87 | 0.926 |
+| bm25 | 0.907 | 0.963 |
 | dense | 0.833 | 0.889 |
 | hybrid | 0.87 | 0.926 |
 | hybrid+rerank | 0.87 | 0.926 |
