@@ -4,11 +4,9 @@ from __future__ import annotations
 import re
 
 STOPWORDS = frozenset(
-    "a an the of to in on for and or is are was were be been do does did how what which who when where why "
-    "can i we you they it its this that these those with by as at from my our your their me us have has had "
-    "will would should could there any all per about into than then so if not no".split()
+    ["a", "an", "the", "of", "to", "in", "on", "for", "and", "or", "is", "are", "was", "were", "be", "been", "do", "does", "did", "how", "what", "which", "who", "when", "where", "why", "can", "i", "we", "you", "they", "it", "its", "this", "that", "these", "those", "with", "by", "as", "at", "from", "my", "our", "your", "their", "me", "us", "have", "has", "had", "will", "would", "should", "could", "there", "any", "all", "per", "about", "into", "than", "then", "so", "if", "not", "no"]
 )
-GENERIC = frozenset("day week month year time number policy company many much get give tell".split())
+GENERIC = frozenset(["day", "week", "month", "year", "time", "number", "policy", "company", "many", "much", "get", "give", "tell"])
 _WORD = re.compile(r"[a-z0-9]+(?:[.\-'][a-z0-9]+)*")
 
 

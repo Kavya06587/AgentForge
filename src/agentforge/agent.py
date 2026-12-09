@@ -58,7 +58,8 @@ class RAGAgent:
     def calc(self, st):
         try:
             st["answer"] = calculator(st["question"])
-        except Exception as e:  # tool failure degrades gracefully to RAG
+        except (ValueError, SyntaxError, ArithmeticError) as e:
+            # Tool failure degrades gracefully to RAG.
             st["route"], st["tool_error"] = "rag", str(e)
 
     def chitchat(self, st):
@@ -105,7 +106,7 @@ class RAGAgent:
     def generate(self, st):
         """One sub-question -> one grounded answer. Several -> answer each separately, then merge
         (multi-hop), remapping local citation numbers onto one global, de-duplicated source list."""
-        label = lambda h: f"{h.chunk.title} > {h.chunk.section}"  # noqa: E731
+        label = lambda h: f"{h.chunk.title} > {h.chunk.section}"
         if len(st["subs"]) == 1:
             hits = sorted(st["relevant"].values(), key=lambda h: -h.score)[: self.s.top_k + 2]
             st["context"] = hits
@@ -124,7 +125,13 @@ class RAGAgent:
                 if h not in context:
                     context.append(h)
                 local_to_global[n] = context.index(h) + 1
-            parts.append(re.sub(r"\[(\d+)\]", lambda m: f"[{local_to_global.get(int(m.group(1)), m.group(1))}]", ans))
+            parts.append(
+                re.sub(
+                    r"\[(\d+)\]",
+                    lambda m, mapping=local_to_global: f"[{mapping.get(int(m.group(1)), m.group(1))}]",
+                    ans,
+                )
+            )
         st["context"] = context
         st["answer"] = " ".join(parts) if parts else ABSTAIN
 

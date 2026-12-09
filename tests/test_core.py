@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from agentforge import guardrails
 from agentforge.agent import ABSTAIN, RAGAgent
 from agentforge.bm25 import BM25
@@ -71,11 +73,8 @@ def test_pii_redaction():
 def test_calculator_is_safe():
     assert safe_eval("2+3*4") == 14 and calculator("what is 15 * 24?").endswith("360")
     for bad in ("__import__('os').system('id')", "2**9999"):
-        try:
+        with pytest.raises((ValueError, SyntaxError)):
             safe_eval(bad)
-            assert False
-        except Exception:
-            pass
 
 
 # ---- graph engine ------------------------------------------------------------------

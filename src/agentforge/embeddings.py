@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+from itertools import pairwise
 from typing import Protocol
 
 from .config import Settings, get_settings
@@ -22,7 +23,7 @@ class HashingEmbedder:
 
     def _vec(self, text: str) -> list[float]:
         toks = tokenize(text)
-        feats = toks + [f"{a}_{b}" for a, b in zip(toks, toks[1:])]
+        feats = toks + [f"{a}_{b}" for a, b in pairwise(toks)]
         v = [0.0] * self.dim
         for f in feats:
             h = int(hashlib.md5(f.encode()).hexdigest(), 16)

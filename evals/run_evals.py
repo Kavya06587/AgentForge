@@ -19,9 +19,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from agentforge.agent import ABSTAIN, RAGAgent  # noqa: E402
-from agentforge.config import get_settings  # noqa: E402
-from agentforge.retriever import HybridIndex  # noqa: E402
+from agentforge.agent import ABSTAIN, RAGAgent
+from agentforge.config import get_settings
+from agentforge.retriever import HybridIndex
 
 
 def load(path: Path) -> list[dict]:

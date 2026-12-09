@@ -51,7 +51,7 @@ def _post(url: str, headers: dict, payload: dict, timeout: int = 90) -> dict:
     req = urllib.request.Request(
         url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", **headers}
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (user-configured URL)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.loads(resp.read())
 
 
@@ -141,7 +141,7 @@ class MockLLM:
 
     def _decompose(self, p: str) -> str:
         q = _field(p, "QUESTION").rstrip("?. ")
-        parts = [x.strip() for x in re.split(r"\s+and\s+(?=(?:what|how|who|when|where|which|is|are|can|do|does)\b)", q, flags=re.I)]
+        parts = [x.strip() for x in re.split(r"\s+and\s+(?=(?:what|how|who|when|where|which|is|are|can|do|does)\b)", q, flags=re.IGNORECASE)]
         if len(parts) == 1:
             parts = [x.strip() for x in q.split(" and ")] if all(len(x.split()) >= 4 for x in q.split(" and ")) else [q]
         return json.dumps({"sub_questions": [x + "?" for x in parts if x][:3]})
@@ -180,7 +180,7 @@ class MockLLM:
 
     def _verify(self, p: str) -> str:
         answer = _field(p, "ANSWER")
-        ctx = set(t for _, text in _passages(p, "CONTEXT:") for t in tokenize(text))
+        ctx = {t for _, text in _passages(p, "CONTEXT:") for t in tokenize(text)}
         unsupported = []
         for s in sentences(re.sub(r"\[\d+\]", "", answer)):
             toks = tokenize(s)

@@ -4,6 +4,7 @@ followed by a reranker."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 
 from .bm25 import BM25
 from .config import ROLE_CLEARANCE, Settings, get_settings
@@ -37,7 +38,7 @@ def lexical_rerank(query: str, chunk: Chunk) -> float:
     coverage = sum(t in body for t in q) / len(q)
     head = set(tokenize(chunk.title + " " + chunk.section))
     head_boost = 0.25 * (sum(t in head for t in q) / len(q))
-    bigrams = {" ".join(p) for p in zip(q, q[1:])}
+    bigrams = {" ".join(p) for p in pairwise(q)}
     text_norm = " ".join(tokenize(chunk.text))
     phrase = 0.15 * (sum(b in text_norm for b in bigrams) / len(bigrams)) if bigrams else 0.0
     return coverage + head_boost + phrase
@@ -52,7 +53,7 @@ class HybridIndex:
         self.vectors = self.embedder.embed([f"{c.title} {c.section} {c.text}" for c in chunks])
 
     @classmethod
-    def from_directory(cls, path=None, settings: Settings | None = None) -> "HybridIndex":
+    def from_directory(cls, path=None, settings: Settings | None = None) -> HybridIndex:
         s = settings or get_settings()
         return cls(load_directory(path or s.docs_dir, s.chunk_chars, s.chunk_overlap), settings=s)
 

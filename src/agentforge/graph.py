@@ -2,7 +2,7 @@
 dependency-free: nodes mutate a shared state, conditional edges choose the next node."""
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 END = "__end__"
 State = dict
@@ -15,19 +15,19 @@ class StateGraph:
         self.entry: str | None = None
         self.max_steps = max_steps
 
-    def add_node(self, name: str, fn: Callable[[State], State | None]) -> "StateGraph":
+    def add_node(self, name: str, fn: Callable[[State], State | None]) -> StateGraph:
         self.nodes[name] = fn
         return self
 
-    def set_entry(self, name: str) -> "StateGraph":
+    def set_entry(self, name: str) -> StateGraph:
         self.entry = name
         return self
 
-    def add_edge(self, src: str, dst: str) -> "StateGraph":
+    def add_edge(self, src: str, dst: str) -> StateGraph:
         self.edges[src] = dst
         return self
 
-    def add_conditional_edges(self, src: str, router: Callable[[State], str]) -> "StateGraph":
+    def add_conditional_edges(self, src: str, router: Callable[[State], str]) -> StateGraph:
         self.edges[src] = router
         return self
 
