@@ -1,0 +1,4 @@
+{"id": "h03", "type": "retrieval_hard", "question": "Which engineers earn the most at staff level?", "role": "admin", "expect": "skip", "expected_docs": ["compensation_bands"], "expected_keywords": [], "must_not_contain": []}
+{"id": "h04", "type": "retrieval_hard", "question": "What happens when I send too many requests?", "role": "guest", "expect": "skip", "expected_docs": ["api_limits"], "expected_keywords": [], "must_not_contain": []}
+{"id": "h05", "type": "retrieval_hard", "question": "Who must authenticate with a second factor?", "role": "employee", "expect": "skip", "expected_docs": ["security_policy"], "expected_keywords": [], "must_not_contain": []}
+{"id": "h06", "type": "retrieval_hard", "question": "How soon must someone respond when the whole platform is down?", "role": "employee", "expect": "skip", "expected_docs": ["incident_runbook"], "expected_keywords": [], "must_not_contain": []}

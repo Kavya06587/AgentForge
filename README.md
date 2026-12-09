@@ -1,3 +1,4 @@
+![CI](https://github.com/Kavya06587/AgentForge/actions/workflows/ci.yml/badge.svg)
 # 🛡️ AgentForge — Secure, Evaluated Agentic RAG
 
 > An enterprise knowledge assistant that **retrieves, reasons, verifies and refuses**: hybrid search, role-based access control, a self-correcting agent loop, prompt-injection defence, an MCP server, and a CI-gated evaluation suite.
@@ -44,7 +45,8 @@ flowchart TD
 ## 🚀 Quick start (no API key needed)
 
 ```bash
-git clone https://github.com/<you>/agentforge && cd agentforge
+git clone https://github.com/Kavya06587/AgentForge.git
+cd AgentForge
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -e ".[api,ui,dev]"
 
@@ -93,17 +95,54 @@ Or `POST /ingest` as admin.
 
 ## 📊 Evaluation
 
-`python evals/run_evals.py --ablation` writes `evals/results/latest.md`. Current numbers are with the **offline mock LLM** and the bundled corpus; they verify the pipeline's *logic* (routing, RBAC, injection defence, corrective loop, abstention), not language-model quality.
+AgentForge has been evaluated with both a deterministic offline mock and a real LLM. These results are reported separately.
+
+### Real-model evaluation — Groq
+
+- Provider: Groq OpenAI-compatible API
+- Model: `openai/gpt-oss-120b`
+- Embeddings: offline hashing
+- Dataset: 40 entries; 34 evaluated and 6 skipped
+- Execution: four batches to accommodate API rate limits
+
+| Metric | Result |
+|---|---:|
+| Accuracy | **100% (34/34)** |
+| Failed cases | 0 |
+| RBAC leaks | **0** |
+| Groundedness | 1.0 |
+| Average latency | ~8.61 seconds |
+| Average LLM calls | ~4.79 |
+| Average tokens | ~1,430 |
+
+All evaluated cases passed:
+
+| Category | Passed |
+|---|---:|
+| Factual | 17/17 |
+| Multi-hop | 3/3 |
+| RBAC | 5/5 |
+| Prompt injection | 3/3 |
+| Indirect injection | 1/1 |
+| Unanswerable | 3/3 |
+| Tool calculation | 2/2 |
+
+Latency, LLM-call and token averages are weighted estimates calculated from rounded batch summaries. The six skipped cases are excluded from the accuracy calculation.
+
+Detailed results: `evals/results/real_groq_summary.md` and `evals/results/real_groq_summary.json`.
+
+### Offline mock evaluation
+
+The deterministic mock evaluation checks pipeline logic without requiring an API key.
 
 | Metric (mock LLM, 34 scored cases) | Result |
-|---|---|
+|---|---:|
 | Accuracy | 100% |
 | RBAC leaks | **0** |
 | Prompt-injection block rate | 3/3 |
-| Groundedness (answered cases) | 100% |
+| Groundedness | 100% |
 
-> ⚠️ **Be honest in interviews:** the bundled dataset is small and was written alongside the offline mock, so 100% is expected. The meaningful step is to **run it with a real LLM + `sentence-transformers`, grow the dataset (50–200 cases from your own domain), and report those numbers.** The ablation harness is there so you can show *measured* gains of hybrid+rerank over BM25/dense instead of claiming them.
-
+> **Important:** The dataset is relatively small and includes synthetic test fixtures. A 100% score does not establish production readiness or guarantee performance on unseen data. The real-model evaluation used hashing embeddings, not `sentence-transformers`. Further work includes expanding the test dataset, evaluating semantic embeddings, and measuring retrieval improvements with the ablation suite.
 ## 🗂️ Project layout
 ```
 src/agentforge/

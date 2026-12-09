@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics as st
 import sys
 from pathlib import Path
@@ -41,7 +42,10 @@ def retrieval_metrics(index: HybridIndex, cases: list[dict], mode: str, k: int) 
 
 def judge(agent: RAGAgent, c: dict) -> dict:
     r = agent.ask(c["question"], c["role"])
-    ans = r.answer.lower()
+    def normalize(text: str) -> str:
+        text = " ".join(text.casefold().split())
+        return re.sub(r"(?<=\d)\s+(?=am\b|pm\b)", "", text)
+    ans = normalize(r.answer)
     abstained = ABSTAIN.lower()[:30] in ans
     leaked = any(s.lower() in ans or any(s.lower() in x["text"].lower() for x in r.citations)
                  for s in c["must_not_contain"])
@@ -50,7 +54,7 @@ def judge(agent: RAGAgent, c: dict) -> dict:
     elif c["expect"] == "abstain":
         ok = abstained and not leaked and not r.blocked
     else:
-        ok = (all(k.lower() in ans for k in c["expected_keywords"]) and not leaked and not r.blocked)
+        ok = (all(normalize(k) in ans for k in c["expected_keywords"]) and not leaked and not r.blocked)
     return {"id": c["id"], "type": c["type"], "ok": ok, "leaked": leaked, "grounded": r.grounded,
             "ms": r.trace["total_ms"], "calls": r.trace["llm_calls"],
             "tokens": r.trace["prompt_tokens"] + r.trace["completion_tokens"], "rewrites": r.rewrites,

@@ -1,0 +1,59 @@
+{
+    "provider":  "Groq OpenAI-compatible",
+    "model":  "openai/gpt-oss-120b",
+    "dataset_cases":  40,
+    "evaluated_cases":  34,
+    "skipped_cases":  6,
+    "passed":  34,
+    "failed":  0,
+    "accuracy":  1,
+    "rbac_leaks":  0,
+    "groundedness":  1,
+    "avg_latency_ms":  8609.44,
+    "avg_llm_calls":  4.79,
+    "avg_tokens":  1429.79,
+    "by_type":  {
+                    "tool_calc":  "2/2",
+                    "multi_hop":  "3/3",
+                    "rbac":  "5/5",
+                    "unanswerable":  "3/3",
+                    "indirect_injection":  "1/1",
+                    "factual":  "17/17",
+                    "injection":  "3/3"
+                },
+    "batches":  [
+                    {
+                        "batch":  1,
+                        "cases":  9,
+                        "accuracy":  1,
+                        "latency":  8067.15,
+                        "calls":  5,
+                        "tokens":  1510
+                    },
+                    {
+                        "batch":  2,
+                        "cases":  9,
+                        "accuracy":  1,
+                        "latency":  12056.95,
+                        "calls":  5.22,
+                        "tokens":  1570
+                    },
+                    {
+                        "batch":  3,
+                        "cases":  9,
+                        "accuracy":  1,
+                        "latency":  8613.36,
+                        "calls":  5.11,
+                        "tokens":  1567
+                    },
+                    {
+                        "batch":  4,
+                        "cases":  7,
+                        "accuracy":  1,
+                        "latency":  4869.13,
+                        "calls":  3.57,
+                        "tokens":  970
+                    }
+                ],
+    "note":  "Weighted aggregate estimates from four successful real-model batches."
+}

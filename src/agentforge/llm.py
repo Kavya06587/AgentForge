@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 import re
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Protocol
@@ -48,11 +50,36 @@ def extract_json(text: str) -> dict:
 
 
 def _post(url: str, headers: dict, payload: dict, timeout: int = 90) -> dict:
-    req = urllib.request.Request(
-        url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", **headers}
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read())
+    for attempt in range(4):
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode(),
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "AgentForge/1.0",
+                **headers,
+            },
+        )
+
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.loads(resp.read())
+
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or attempt == 3:
+                raise
+
+            retry_after = exc.headers.get("Retry-After")
+
+            try:
+                wait = float(retry_after) if retry_after else 5 * (2 ** attempt)
+            except ValueError:
+                wait = 5 * (2 ** attempt)
+
+            print(f"Rate limited by API. Retrying in {wait:.1f} seconds...")
+            time.sleep(wait)
+
+    raise RuntimeError("API request failed after retries")
 
 
 class OpenAICompatLLM:
