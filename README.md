@@ -93,6 +93,20 @@ Content…
 ```
 Or `POST /ingest` as admin.
 
+## 🖥️ Application Screenshots
+
+### 1. AgentForge Application
+![AgentForge Application](docs/screenshots/application-demo.png)
+
+### 2. Role-Based Access Control and Prompt Injection Protection
+![Security Demo](docs/screenshots/security-demo.png)
+
+### 3. Real Groq Evaluation Results
+![Evaluation Results](docs/screenshots/evaluation-results1.png)
+
+### 4. Evaluation Categories
+![Evaluation Categories](docs/screenshots/evaluation-results2.png)
+
 ## 📊 Evaluation
 
 AgentForge has been evaluated with both a deterministic offline mock and a real LLM. These results are reported separately.
